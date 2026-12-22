@@ -37,7 +37,6 @@ SnapBooth is a browser-based virtual photobooth built with Streamlit. It capture
 - **12 sticker themes** — Hearts, Stars, Flowers, Sparkles, Clovers, Butterflies, Diamonds, Bows, Crowns, Bubbles, Confetti (all PIL-drawn, no dependencies)
 - **HD strip compositor** — renders at 2× resolution internally, downscaled for crisp anti-aliased output
 - **Dual export** — download as JPEG (quality 96, 4:4:4 chroma) or PDF (ReportLab A4, print-ready)
-- **Mobile block** — detects phones/tablets via JS and shows a polished "use desktop" overlay
 - **All in-memory** — no files written to disk; camera data never leaves the session
 
 ---
@@ -107,7 +106,6 @@ snapbooth/
 │   └── session.py              # Streamlit session state helpers
 ├── ui/
 │   ├── styles.py               # Global CSS injection
-│   ├── mobile_block.py         # JS mobile detection + block overlay
 │   ├── template_page.py        # Stage 1 — layout + frame selection
 │   ├── camera_page.py          # Stage 2 — sequential photo capture
 │   ├── preview_page.py         # Stage 3 — filter/sticker/frame tuning
