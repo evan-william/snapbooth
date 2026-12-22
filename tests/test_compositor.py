@@ -5,7 +5,7 @@ Tests for core/compositor.py
 import pytest
 from PIL import Image
 
-from config.settings import FRAMES, STRIP_PHOTO_WIDTH, STRIP_PHOTO_HEIGHT, STRIP_PADDING, STRIP_HEADER_H
+from config.settings import FRAMES, LAYOUT_MAP, STRIP_PHOTO_WIDTH, STRIP_PADDING
 from core.compositor import compose_strip
 
 
@@ -28,11 +28,13 @@ class TestComposeStrip:
         expected_w = STRIP_PHOTO_WIDTH + STRIP_PADDING * 2
         assert result.width == expected_w
 
-    def test_height_scales_with_photo_count(self):
+    def test_height_follows_layout(self):
         frame = FRAMES[0]
-        strip_3 = compose_strip(_make_photos(3), frame)
-        strip_4 = compose_strip(_make_photos(4), frame)
+        photos = _make_photos(3)
+        strip_3 = compose_strip(photos, frame, layout=LAYOUT_MAP["1x3"])
+        strip_4 = compose_strip(photos, frame, layout=LAYOUT_MAP["1x4"])
         assert strip_4.height > strip_3.height
+        assert strip_4.size == compose_strip(_make_photos(4), frame, layout=LAYOUT_MAP["1x4"]).size
 
     def test_all_frame_styles(self):
         photos = _make_photos(3)

@@ -32,7 +32,7 @@ class TestExportJpg:
         strip = _sample_strip()
         low_q  = export_jpg(strip, quality=30)
         high_q = export_jpg(strip, quality=95)
-        assert high_q >= low_q    # same image, higher quality → ≥ bytes
+        assert len(high_q) >= len(low_q)
 
 
 class TestExportPdf:
