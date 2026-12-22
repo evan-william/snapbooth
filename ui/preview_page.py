@@ -174,6 +174,8 @@ def render():
     if not processed:
         st.error("No valid photos found. Please retake your shots.")
         if st.button("← Retake", type="secondary"):
+            clear_photos()
+            set_processed([])
             set_stage(STAGE_CAPTURE)
             st.rerun()
         return

@@ -87,6 +87,10 @@ _CAMERA_CSS = """<style>
 </style>"""
 
 
+def _restart_camera():
+    st.session_state.camera_revision = st.session_state.get("camera_revision", 0) + 1
+
+
 def render():
     st.markdown(_CAMERA_CSS, unsafe_allow_html=True)
 
@@ -123,6 +127,7 @@ def render():
         with col_ret:
             if st.button("↩ Retake", type="secondary", use_container_width=True):
                 set_pending_photo(None)
+                _restart_camera()
                 st.rerun()
 
         with col_use:
@@ -163,20 +168,18 @@ def render():
         'padding:10px 14px;margin-bottom:10px;font-size:0.78rem;color:#888;">'
         '📷 &nbsp;If you see a black screen or permission prompt: '
         '<strong style="color:#ccc;">click the camera icon in your browser\'s address bar</strong> '
-        'and allow camera access, then press the <strong style="color:#e0ff60;">↺ Refresh</strong> button below.'
+        'and allow camera access, then select <strong>Restart camera</strong>.'
         '</div>',
         unsafe_allow_html=True,
     )
 
-    col_cam, col_refresh = st.columns([5, 1])
-    with col_refresh:
-        if st.button("↺ Refresh", key=f"cam_refresh_{count}", type="secondary",
-                     use_container_width=True):
-            st.rerun()
+    if st.button("Restart camera"):
+        _restart_camera()
 
+    revision = st.session_state.get("camera_revision", 0)
     camera_img = st.camera_input(
         label="Point your camera and click Take Photo",
-        key=f"cam_{count}",
+        key=f"cam_{count}_{revision}",
     )
 
     if camera_img is not None:
