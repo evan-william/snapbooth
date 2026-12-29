@@ -122,13 +122,23 @@ def _export_pdf_fallback(strip: Image.Image) -> bytes:
         f"/Contents 4 0 R /Resources << /XObject << /Im1 3 0 R >> >> >>\nendobj\n"
     ).encode()
 
-    body = header + catalog + pages + xobj + content + page_obj
-    xref_offset = len(body)
+    # Record byte offsets as we write. The embedded JPEG varies in size.
+    buf = io.BytesIO()
+    buf.write(header)
+    offsets = []
+    for obj in (catalog, pages, xobj, content, page_obj):
+        offsets.append(buf.tell())
+        buf.write(obj)
 
-    xref = b"xref\n0 6\n0000000000 65535 f \n"
-    trailer = (
-        f"trailer\n<< /Size 6 /Root 1 0 R >>\n"
+    xref_offset = buf.tell()
+    size = len(offsets) + 1  # object 0 is the free entry
+    buf.write(f"xref\n0 {size}\n".encode("ascii"))
+    buf.write(b"0000000000 65535 f \n")
+    for offset in offsets:
+        buf.write(f"{offset:010d} 00000 n \n".encode("ascii"))
+    buf.write((
+        f"trailer\n<< /Size {size} /Root 1 0 R >>\n"
         f"startxref\n{xref_offset}\n%%EOF\n"
-    ).encode()
+    ).encode("ascii"))
 
-    return body + xref + trailer
+    return buf.getvalue()
